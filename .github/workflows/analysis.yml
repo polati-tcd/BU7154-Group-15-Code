@@ -1,0 +1,38 @@
+name: BU7154 Group 15 analysis
+on:
+  workflow_dispatch:
+    inputs:
+      full_text:
+        description: Include optional language detection and guest sentiment
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  notebooks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Run Edinburgh, then Istanbul
+        run: python run.py ${{ inputs.full_text && '--full-text' || '' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BU7154-Group-15-results
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            outputs/*.ipynb
+            data/*/*_results_model*_nb.csv
+            data/*/*_fit_ABC.csv
+            data/*/*_H4_amenity_results.csv
+            data/*/*_H4_multiple_testing_check.csv
+            data/Istanbul/H6_*_city_diff.csv
+            data/*/*.png
